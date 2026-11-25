@@ -7569,3 +7569,37 @@
     max-width: 70%;
   }
 
+  #grants .grants-content ul {
+    padding-left: 40px;
+    margin-bottom: 20px;
+  }
+  #grants .grants-content li {
+    margin: 10px;
+    line-height: 1.6;
+  }
+
+  #teaching { padding: 48px 0; }
+  #teaching .section-heading { margin-bottom: 22px; }
+  .teaching-courses { margin-bottom: 24px; }
+  .teaching-courses > h3 { margin: 0 0 16px; font-size: 23px; }
+  .course-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 32px;
+  }
+  .course-group { border-top: 2px solid #582c83; padding-top: 10px; }
+  .course-group h4 {
+    margin: 0 0 8px;
+    font-size: 17px;
+    line-height: 1.4;
+    text-transform: none;
+  }
+  .course-role { margin: -3px 0 8px; color: #555; font-size: 14px; }
+  .course-role span { display: inline-block; margin-left: 12px; }
+  .course-group ul { margin: 0; padding-left: 20px; }
+  .course-group li.margin-10 { margin: 0 0 5px; line-height: 1.45; }
+  @media (max-width: 767px) {
+    .course-grid { grid-template-columns: 1fr; gap: 18px; }
+    #teaching { padding: 32px 0; }
+  }
+

@@ -7,7 +7,6 @@ import re
 from pathlib import Path
 from html import escape
 from bs4 import BeautifulSoup
-from datetime import datetime
 
 def extract_info_from_html(html_file):
     """
@@ -56,11 +55,14 @@ def extract_info_from_html(html_file):
                 line = BeautifulSoup(fragment, 'html.parser').get_text()
                 line = re.sub(r'\s+', ' ', line).strip().lstrip('\u2022').strip()
                 if line:
-                    info[key].append(line)
+                    if key == 'education' and line.startswith(('Dissertation title:', 'Thesis title:')) and info[key]:
+                        info[key][-1] += '\n' + line
+                    else:
+                        info[key].append(line)
 
     # --- Extract Publications ---
-    pub_ul = soup.find('ul', id='publications-list')
-    if pub_ul:
+    for pub_ul in soup.select('#publications-list, #preprints-list, #conference-publications-list'):
+        category = pub_ul.find_previous_sibling('h3')
         for li in pub_ul.find_all('li'):
             text = li.get_text(" ", strip=True)
             text = re.sub(r'\s+', ' ', text)
@@ -73,6 +75,7 @@ def extract_info_from_html(html_file):
             content_html = "".join([str(x) for x in li.contents])
             
             info['publications'].append({
+                'category': category.get_text(strip=True) if category else 'Journal Articles',
                 'year': year,
                 'content': content_html,
                 'text': text
@@ -95,10 +98,19 @@ def extract_info_from_html(html_file):
             
     info['grants'] = {}
     for heading in soup.select('#grants h3'):
-        info['grants'][heading.get_text(strip=True)] = [
-            li.decode_contents() for li in heading.find_next('ul').find_all('li')
-        ]
+        entries = []
+        for node in heading.find_next_siblings():
+            if node.name in ('h2', 'h3'):
+                break
+            if node.name == 'h4':
+                entries.append(f'<h4>{escape(node.get_text(strip=True))}</h4>')
+            elif node.name == 'ul':
+                entries.append('<ul>' + ''.join(
+                    f'<li>{li.decode_contents()}</li>' for li in node.find_all('li')
+                ) + '</ul>')
+        info['grants'][heading.get_text(strip=True)] = entries
     info['service'] = {}
+    info['other_service'] = [p.decode_contents() for p in soup.select('#service .other-service')]
     for heading in soup.select('#service h3'):
         info['service'][heading.get_text(strip=True)] = [
             li.decode_contents() for li in heading.find_next('ul').find_all('li')
@@ -116,6 +128,14 @@ def extract_info_from_html(html_file):
                         link.unwrap()
                 info['proceedings'].append(li.decode_contents())
 
+    info['teaching_courses'] = []
+    for group in soup.select('#teaching .course-group'):
+        role = group.select_one('.course-role')
+        info['teaching_courses'].append({
+            'institution': group.find('h4').get_text(' ', strip=True),
+            'role': role.get_text(' ', strip=True) if role else '',
+            'courses': [li.get_text(' ', strip=True) for li in group.select('li')],
+        })
     return info
 
 def generate_cv_html(info):
@@ -126,9 +146,10 @@ def generate_cv_html(info):
     def dated_entries(entries):
         result = []
         for entry in entries:
-            match = re.match(r'^(\d{4}(?:\s*[\u2013\u2014-]\s*(?:\d{4}|now|Present))?)\s*:?\s+(.+)$', entry)
+            match = re.match(r'^(\d{4}(?:\s*[\u2013\u2014-]\s*(?:\d{4}|now|Present))?(?:\s+\((?:Spring|Summer|Fall|Autumn|Winter)\))?)\s*:?\s+(.+)$', entry, re.S)
             year, description = match.groups() if match else ('', entry)
-            result.append(f'<div class="dated-entry"><div>{escape(description)}</div>'
+            description_html = '<br>'.join(escape(line) for line in description.split('\n'))
+            result.append(f'<div class="dated-entry"><div>{description_html}</div>'
                           f'<div class="date">{escape(year)}</div></div>')
         return ''.join(result)
 
@@ -145,16 +166,35 @@ def generate_cv_html(info):
                 section('Appointments', dated_entries(info['appointments']))]
     if info['grants']:
         sections.append(section('Grants', ''.join(
-            f'<h3>{escape(label)}</h3><ul>' + ''.join(f'<li>{text}</li>' for text in entries) + '</ul>'
+            f'<h3>{escape(label)}</h3>' + ''.join(entries)
             for label, entries in info['grants'].items())))
-    sections.append(section('Publications', ''.join(
-        f'<p class="citation">{pub["content"]}</p>' for pub in info['publications'])))
+    publications_html = []
+    category = None
+    for pub in info['publications']:
+        if pub['category'] != category:
+            category = pub['category']
+            publications_html.append(f'<h3>{escape(category)}</h3>')
+        publications_html.append(f'<p class="citation">{pub["content"]}</p>')
+    sections.append(section('Publications', ''.join(publications_html)))
     if info['proceedings']:
         sections.append(section('Conference Proceedings', ''.join(
             f'<p class="citation">{text}</p>' for text in info['proceedings'])))
-    for title, key in [('Awards', 'awards'), ('Presentations', 'presentations'), ('Academic Service', 'service')]:
+    for title, key in [('Awards', 'awards'), ('Presentations', 'presentations')]:
         if info[key]:
             sections.append(section(title, year_groups(info[key], plain=key == 'awards')))
+    if info['teaching_courses']:
+        teaching = []
+        for group in info['teaching_courses']:
+            teaching.append(f'<h3>{escape(group["institution"])}</h3>')
+            if group['role']:
+                teaching.append(f'<p>{escape(group["role"])}</p>')
+            teaching.append('<ul>' + ''.join(f'<li>{escape(course)}</li>' for course in group['courses']) + '</ul>')
+        sections.append(section('Teaching', ''.join(teaching)))
+    if info['service']:
+        sections.append(section('Academic Service', ''.join(
+            f'<h3>{escape(label)}</h3><ul>' + ''.join(f'<li>{text}</li>' for text in entries) + '</ul>'
+            for label, entries in info['service'].items()
+        ) + ''.join(f'<p>{text}</p>' for text in info['other_service'])))
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -178,13 +218,13 @@ a:hover {{ text-decoration: underline; }}
 section {{ margin-top: 18px; }}
 h2 {{ font-size: 12pt; text-transform: uppercase; border-bottom: 1px solid #000; margin: 0 0 9px; padding-bottom: 2px; break-after: avoid; }}
 h3 {{ font-size: 11pt; margin: 10px 0 6px; break-after: avoid; }}
+h4 {{ font-size: 11pt; margin: 8px 0 6px; break-after: avoid; }}
 .dated-entry {{ display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; margin-bottom: 10px; break-inside: avoid; }}
 .date {{ text-align: right; white-space: nowrap; }}
 .year-entry {{ display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; margin-bottom: 8px; break-inside: avoid; }}
 .citation {{ margin: 0 0 9px; padding-left: 20px; text-indent: -20px; break-inside: avoid; }}
 ul {{ margin: 0; padding-left: 20px; }}
 li {{ margin-bottom: 8px; }}
-footer {{ text-align: center; font-size: 9pt; margin-top: 24px; }}
 @page {{ size: A4; margin: 12.7mm; }}
 @media print {{
     .cv-actions {{ display: none; }}
@@ -206,7 +246,8 @@ footer {{ text-align: center; font-size: 9pt; margin-top: 24px; }}
 <main class="cv-container">
 <header>
 <h1>{escape(info['name'])}</h1>
-<p>{escape(info['title'])}</p>
+<p>Assistant Professor</p>
+<p>Department of Geography, University of Central Arkansas</p>
 <p><a href="mailto:{escape(info['contact']['email'])}">{escape(info['contact']['email'])}</a> | {escape(info['contact']['location'])}</p>
 <p class="profile-links"><a href="{escape(info['contact']['website'])}">Personal Website</a> |
 <a href="https://www.linkedin.com/in/giswu/">LinkedIn</a> |
@@ -214,7 +255,6 @@ footer {{ text-align: center; font-size: 9pt; margin-top: 24px; }}
 <a href="https://ywu120766.medium.com/">Medium</a></p>
 </header>
 {''.join(sections)}
-<footer>Last updated: {datetime.now().strftime('%B %Y')}</footer>
 </main>
 </body>
 </html>

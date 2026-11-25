@@ -1,0 +1,6 @@
+beautifulsoup4>=4.12,<5
+scholarly>=1.7,<2
+bibtexparser>=1.4,<2
+# Keep compatibility with the existing Anaconda environment.
+deprecated<2
+wrapt<2

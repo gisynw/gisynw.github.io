@@ -1,217 +1,172 @@
-#!/usr/bin/env python3
-"""
-Script to update publications in index.html directly from Google Scholar
-using the `scholarly` library.
+﻿#!/usr/bin/env python3
+"""Add missing publications without replacing hand-edited references.
+
+Setup: python -m pip install -r requirements-scholar.txt
+Update: python update_from_scholar.py
+Then run python generate_cv.py to refresh the CV, and publish the HTML as usual.
+Unreadable citation pages are reported and skipped; existing entries are preserved.
 """
 
-import sys
+from html import escape, unescape
+from pathlib import Path
+import random
 import re
-from scholarly import scholarly
+import time
+import unicodedata
+from urllib.parse import urlencode, urlsplit
 
-# Import helper functions from existing script
-try:
-    from archive.update_publications import update_html_file, generate_html_li
-except ImportError:
-    print("Error: Could not import from update_publications.py")
-    sys.exit(1)
+from bs4 import BeautifulSoup
+from archive.update_publications import generate_html_li
 
-def fetch_and_parse_publications(scholar_id):
-    """
-    Fetch publications from Google Scholar and parse them into the format
-    expected by generate_html_li.
-    """
-    print(f"Searching for author with ID: {scholar_id}")
-    try:
-        author = scholarly.search_author_id(scholar_id)
-        print(f"Found author: {author.get('name')}")
-        
-        # Fill publication details (this might take a while and risks blocking if too aggressive)
-        # For now, we will try to use available data from the search result 
-        # and only fill if strictly necessary, or just rely on what's available to avoid blocking.
-        # Ideally, we should use `scholarly.fill(author, sections=['publications'])`
-        
-        print("Fetching publications list...")
-        publications_data = []
-        
-        # scholarly returns an iterator or list
-        # We need to fill the author to get the full list of publications
-        
-        # NOTE: filling all publications details might be slow and trigger rate limits.
-        # We will try to get the full list first.
-        pub_list = scholarly.fill(author, sections=['publications'])['publications']
-        
-        print(f"Found {len(pub_list)} publications. Processing...")
-        
-        for i, pub in enumerate(pub_list):
-            title = pub.get('bib', {}).get('title')
-            year = pub.get('bib', {}).get('pub_year')
-            
-            # Skip if no title or year (minimal requirements)
-            if not title:
+SCHOLAR_ID = 'xVDuszoAAAAJ'  # Linked from Yanan Wu's UCA faculty page.
+HTML_FILE = Path(__file__).resolve().with_name('index.html')
+
+
+def normalize_title(title):
+    # shortcut: matches punctuation/case variants, review genuinely renamed papers manually.
+    text = unicodedata.normalize('NFKC', unescape(title)).casefold()
+    text = re.sub(r',\s*in\s+[^,]+\bproceedings\.?\s*$', '', text)
+    return ''.join(char for char in text if char.isalnum())
+
+
+def publication_list(content, list_id='publications-list'):
+    match = re.search(r'<ul\b[^>]*\bid=[\"\']' + re.escape(list_id) + r'[\"\'][^>]*>(.*?)</ul>', content, re.S)
+    if not match:
+        raise ValueError('Cannot find publications-list; index.html was not changed.')
+    return match
+
+
+def existing_titles(content):
+    publication_list(content)
+    listing = BeautifulSoup(content, 'html.parser')
+    titles = {normalize_title(link.get_text(' ', strip=True)) for link in listing.select(
+        '#publications-list li a, #preprints-list li a, #conference-publications-list li a, .masters-thesis a')}
+    for item in listing.select('#publications-list li, #preprints-list li, #conference-publications-list li'):
+        if item.find('a'):
+            continue
+        # Unlinked citations use Authors (Year). Title. <em>Venue</em>.
+        venue = item.find('em')
+        if venue:
+            for sibling in list(venue.next_siblings):
+                sibling.extract()
+            venue.decompose()
+        match = re.search(r'\(\d{4}\)\s*\.?\s*(.+)', item.get_text(' ', strip=True), re.S)
+        if match:
+            titles.add(normalize_title(match.group(1)))
+    return titles
+
+
+def fetch_and_parse_publications(scholar_id, titles):
+    from scholarly import scholarly
+
+    scholarly.set_timeout(15)
+    scholarly.set_retries(1)
+    author = scholarly.search_author_id(scholar_id)
+    if normalize_title(author.get('name', '')) != 'yananwu':
+        raise ValueError('Scholar profile does not belong to Yanan Wu; stopping.')
+    author = scholarly.fill(author, sections=['publications'])
+    seen = set(titles)
+    publications = []
+    for publication in author['publications']:
+        title = publication.get('bib', {}).get('title', '')
+        key = normalize_title(title)
+        if not key or key in seen:
+            continue
+        time.sleep(random.uniform(1, 3))
+        try:
+            filled = scholarly.fill(publication)
+        except AttributeError as error:
+            if "'NoneType' object has no attribute 'text'" not in str(error):
+                raise
+            details_url = 'https://scholar.google.com/citations?' + urlencode({
+                'view_op': 'view_citation', 'user': scholar_id,
+                'citation_for_view': publication.get('author_pub_id', ''), 'hl': 'en',
+            })
+            print(
+                f'Warning: skipped "{title}" because Google Scholar did not return a readable citation page.\n'
+                'The request may be blocked (HTTP 429 / verification), or the page format changed.\n'
+                f'Open this page in your browser: {details_url}\n'
+                'Wait before retrying; browser access does not guarantee script access.\n'
+                'This citation was not added; continuing with the remaining publications.'
+            )
+            continue
+        bib = filled['bib']
+        title = bib.get('title', title)
+        key = normalize_title(title)
+        if key in seen:
+            continue
+        year = str(bib.get('pub_year', ''))
+        if not re.fullmatch(r'\d{4}', year) or not bib.get('author'):
+            raise ValueError(f'Incomplete citation for {title}; no changes written.')
+        authors = []
+        names = bib['author']
+        if isinstance(names, str):
+            names = names.split(' and ')
+        for name in names:
+            parts = name.split()
+            if not parts:
                 continue
-                
-            # If we need more details (journal, volume, etc.), we might need to fill the publication
-            # But this is expensive. Let's try to get what we can.
-            # 'bib' usually contains: title, pub_year, citation
-            # We might need to fill to get 'journal', 'author', etc.
-            
-            try:
-                # Filling individual publication to get full bibtex
-                # We can add a delay if needed, but let's try without first
-                filled_pub = scholarly.fill(pub)
-                bib = filled_pub['bib']
-                
-                authors_list = bib.get('author', '').split(' and ')
-                # Format authors: "Last, F."
-                formatted_authors = []
-                for auth in authors_list:
-                    parts = auth.strip().split()
-                    if not parts:
-                        continue
-                    if len(parts) == 1:
-                        formatted_authors.append(parts[0])
-                    else:
-                        last_name = parts[-1]
-                        initials = ''.join([p[0]+'.' for p in parts[:-1]])
-                        formatted_authors.append(f"{last_name}, {initials}")
-                
-                authors_str = ", ".join(formatted_authors)
-                authors_str = authors_str.replace("&", "&amp;") # Basic escape
-                
-                # Bold Yang, Y.
-                authors_final = re.sub(r'Yang, Y\.', '<b>Yang, Y.</b>', authors_str)
-                # Also handle variations like "Yang, Y.-L." or just "Yang, Y"
-                if "<b>" not in authors_final and "Yang" in authors_str:
-                     authors_final = re.sub(r'Yang, [A-ZY]\.?', '<b>Yang, Y.</b>', authors_str)
+            formatted = parts[0] if len(parts) == 1 else f"{parts[-1]}, {''.join(p[0] + '.' for p in parts[:-1])}"
+            formatted = escape(formatted)
+            authors.append(f'<b>{formatted}</b>' if formatted == 'Wu, Y.' else formatted)
+        url = filled.get('pub_url', '')
+        if urlsplit(url).scheme not in ('https', 'http'):
+            url = f'https://scholar.google.com/citations?user={scholar_id}'
+        publications.append({
+            'authors': ', '.join(authors), 'year': int(year), 'title': escape(title),
+            'journal': escape(bib.get('journal') or bib.get('conference') or bib.get('publisher') or ''),
+            'volume': escape(str(bib.get('volume') or '')),
+            'issue': escape(str(bib.get('number') or '')),
+            'pages': escape(str(bib.get('pages') or '')), 'doi_url': escape(url, quote=True),
+        })
+        seen.add(key)
+    return sorted(publications, key=lambda pub: pub['year'], reverse=True)
 
-                # Extract other fields
-                journal = bib.get('journal') or bib.get('conference') or bib.get('publisher') or "Unknown Journal"
-                volume = bib.get('volume')
-                issue = bib.get('number')
-                pages = bib.get('pages')
-                
-                # DOI logic (scholarly doesn't always give DOI, we might need to infer or it might be in 'pub_url' or similar)
-                pub_url = filled_pub.get('pub_url')
-                doi_url = pub_url if pub_url else None
-                
-                # Determine type
-                pub_type = 'journal'
-                if 'thesis' in title.lower() or 'thesis' in journal.lower():
-                    pub_type = 'thesis'
 
-                pub_data = {
-                    'authors': authors_final,
-                    'year': int(year) if year else 0,
-                    'title': title,
-                    'journal': journal,
-                    'volume': volume,
-                    'issue': issue,
-                    'pages': pages,
-                    'doi_url': doi_url,
-                    'type': pub_type
-                }
-                
-                publications_data.append(pub_data)
-                print(f"  Processed: {title[:50]}...")
-                
-            except Exception as e:
-                print(f"  Error processing publication '{title[:30]}...': {e}")
-                continue
+def merge_publications(content, publications):
+    seen = existing_titles(content)
+    additions = {}
+    for publication in sorted(publications, key=lambda pub: pub['year'], reverse=True):
+        key = normalize_title(publication['title'])
+        if key and key not in seen:
+            venue = unescape(publication['journal']).casefold()
+            list_id = 'publications-list'
+            if 'thesis' in venue:
+                raise ValueError('Add this thesis under Education manually; no changes written.')
+            if 'arxiv' in venue or 'preprint' in venue:
+                list_id = 'preprints-list'
+            elif any(word in venue for word in ('conference', 'proceedings', 'abstracts of the ica', 'autocarto')):
+                list_id = 'conference-publications-list'
+            additions.setdefault(list_id, []).append(generate_html_li(publication))
+            seen.add(key)
+    if not additions:
+        return content
+    # Preserve hand-edited entries and their ordering, including entries without years.
+    for list_id, entries in additions.items():
+        match = publication_list(content, list_id)
+        inserted = '\n                    ' + '\n                    '.join(entries)
+        content = content[:match.start(1)] + inserted + '\n' + content[match.start(1):]
+    return content
 
-        return publications_data
-
-    except Exception as e:
-        print(f"Error fetching from Google Scholar: {e}")
-        return []
 
 def main():
-    scholar_id = "xVDuszoAAAAJ"
-    html_file = "index.html"
-    
-    print(f"Starting update from Google Scholar ID: {scholar_id}")
-    
-    publications_data = fetch_and_parse_publications(scholar_id)
-    
-    if not publications_data:
-        print("No publications found or error occurred.")
+    original = HTML_FILE.read_bytes()
+    content = original.decode('utf-8')
+    publications = fetch_and_parse_publications(SCHOLAR_ID, existing_titles(content))
+    updated = merge_publications(content, publications)
+    if updated == content:
+        print('No publications added. Check any warnings above; index.html unchanged.')
         return
+    if HTML_FILE.read_bytes() != original:
+        raise RuntimeError('index.html changed during retrieval; rerun to preserve edits.')
+    temporary = HTML_FILE.with_suffix('.html.tmp')
+    temporary.write_bytes(updated.encode('utf-8'))
+    temporary.replace(HTML_FILE)
+    print(f'Added {len(publications)} missing publications to index.html.')
 
-    # Sort by year (newest first)
-    publications_data.sort(key=lambda x: x['year'], reverse=True)
-    
-    print(f"\nCollected {len(publications_data)} publications.")
-    
-    # Check existing html content to preserve existing ones if needed?
-    # Actually, the requirement implies we should generate code directly using scholar id,
-    # which implies replacing or merging.
-    # The existing logic in update_html_file appends new ones to existing ones unless they exist.
-    # But here we are fetching ALL. So we might potential duplicate if we just append.
-    # We should probably clear existing or check for duplicates intelligently.
-    # `update_html_file` in `update_publications.py` has logic:
-    # 1. Reads existing.
-    # 2. Merges with new.
-    # 3. Sorts.
-    # However, if we feed it ALL publications from Scholar, and they are already in HTML,
-    # we need to make sure we don't duplicate. 
-    # The current `main` in `update_publications.py` checks for duplicates by title.
-    # We should do the same here.
-    
-    # Use helper to extract existing titles
-    with open(html_file, 'r', encoding='utf-8') as f:
-        html_content = f.read()
-    
-    # We need to import `extract_existing_publications` too, but it wasn't imported above.
-    # Let's import it now or Copy it.
-    from archive.update_publications import extract_existing_publications
-    
-    existing_titles = extract_existing_publications(html_content)
-    print(f"Found {len(existing_titles)} existing publications in HTML")
-    
-    new_publications_data = []
-    for pub in publications_data:
-        # Simple title check (strip punctuation/case for better match?)
-        # For now, exact match as in original script
-        if pub['title'] in existing_titles:
-             # Identify if we want to UPDATE existing entries?
-             # The original script skips. We will skip too for safety.
-             # print(f"Skipping existing: {pub['title'][:30]}...")
-             pass
-        else:
-             # Check fuzzy match?
-             # Sometimes titles vary slightly. 
-             # For now, strict match.
-             if pub['title'] not in existing_titles:
-                 new_publications_data.append(pub)
 
-    if not new_publications_data:
-         print("No NEW publications found from Google Scholar (all match existing titles).")
-         # Proceed to re-sort anyway?
-         # But `update_html_file` expects a list of formatted HTML items.
-         return
-
-    print(f"Found {len(new_publications_data)} NEW publications to add.")
-    
-    # Generate HTML items
-    html_items = []
-    for pub_data in new_publications_data:
-        html_li = generate_html_li(pub_data)
-        html_items.append(html_li)
-        
-    # Read existing publications HTML to pass to update_html_file
-    # (Update: update_html_file extracts existing internally? No, it takes `existing_publications_html` argument)
-    # create `existing_publications_html`
-    existing_publications_html = ""
-    ul_start = html_content.find('<ul id="publications-list">')
-    if ul_start != -1:
-        ul_end = html_content.find('</ul>', ul_start)
-        if ul_end != -1:
-            existing_publications_html = html_content[ul_start + len('<ul id="publications-list">'):ul_end]
-
-    # Call update
-    if update_html_file(html_file, html_items, existing_publications_html):
-        print("Successfully updated index.html")
-    else:
-        print("Failed to update index.html")
-
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    try:
+        main()
+    except Exception as error:
+        raise SystemExit(f'Update failed: {error}')
