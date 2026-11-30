@@ -179,9 +179,8 @@ def generate_cv_html(info):
     if info['proceedings']:
         sections.append(section('Conference Proceedings', ''.join(
             f'<p class="citation">{text}</p>' for text in info['proceedings'])))
-    for title, key in [('Awards', 'awards'), ('Presentations', 'presentations')]:
-        if info[key]:
-            sections.append(section(title, year_groups(info[key], plain=key == 'awards')))
+    if info['awards']:
+        sections.append(section('Awards', year_groups(info['awards'], plain=True)))
     if info['teaching_courses']:
         teaching = []
         for group in info['teaching_courses']:
@@ -190,6 +189,8 @@ def generate_cv_html(info):
                 teaching.append(f'<p>{escape(group["role"])}</p>')
             teaching.append('<ul>' + ''.join(f'<li>{escape(course)}</li>' for course in group['courses']) + '</ul>')
         sections.append(section('Teaching', ''.join(teaching)))
+    if info['presentations']:
+        sections.append(section('Presentations', year_groups(info['presentations'])))
     if info['service']:
         sections.append(section('Academic Service', ''.join(
             f'<h3>{escape(label)}</h3><ul>' + ''.join(f'<li>{text}</li>' for text in entries) + '</ul>'
