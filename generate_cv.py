@@ -61,8 +61,10 @@ def extract_info_from_html(html_file):
                         info[key].append(line)
 
     # --- Extract Publications ---
-    for pub_ul in soup.select('#publications-list, #preprints-list, #conference-publications-list'):
+    for pub_ul in soup.select('#publications-list, #under-review-list, #preprints-list, #conference-publications-list'):
         category = pub_ul.find_previous_sibling('h3')
+        heading = pub_ul.find_previous_sibling(['h3', 'h4'])
+        subsection = heading.get_text(strip=True) if heading and heading.name == 'h4' else None
         for li in pub_ul.find_all('li'):
             text = li.get_text(" ", strip=True)
             text = re.sub(r'\s+', ' ', text)
@@ -76,6 +78,7 @@ def extract_info_from_html(html_file):
             
             info['publications'].append({
                 'category': category.get_text(strip=True) if category else 'Journal Articles',
+                'subsection': subsection,
                 'year': year,
                 'content': content_html,
                 'text': text
@@ -170,10 +173,16 @@ def generate_cv_html(info):
             for label, entries in info['grants'].items())))
     publications_html = []
     category = None
+    subsection = None
     for pub in info['publications']:
         if pub['category'] != category:
             category = pub['category']
+            subsection = None
             publications_html.append(f'<h3>{escape(category)}</h3>')
+        if pub['subsection'] != subsection:
+            subsection = pub['subsection']
+            if subsection:
+                publications_html.append(f'<h4>{escape(subsection)}</h4>')
         publications_html.append(f'<p class="citation">{pub["content"]}</p>')
     sections.append(section('Publications', ''.join(publications_html)))
     if info['proceedings']:
@@ -253,6 +262,7 @@ li {{ margin-bottom: 8px; }}
 <p class="profile-links"><a href="{escape(info['contact']['website'])}">Personal Website</a> |
 <a href="https://www.linkedin.com/in/giswu/">LinkedIn</a> |
 <a href="https://github.com/gisynw">GitHub</a> |
+<a href="https://scholar.google.com/citations?user=xVDuszoAAAAJ&amp;hl=en">Google Scholar</a> |
 <a href="https://ywu120766.medium.com/">Medium</a></p>
 </header>
 {''.join(sections)}
