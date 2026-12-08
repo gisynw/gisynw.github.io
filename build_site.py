@@ -186,7 +186,7 @@ def home(d):
     ]
     globe_json = json.dumps([{'lat': la, 'lon': lo, 'label': lb} for _, la, lo, lb in cities], ensure_ascii=False)
     chips = ''.join(f'<button type="button" data-city="{i}"{" class=is-on" if i == 0 else ""}>{e(cities[i][0])}</button>'
-                    for i in (0, 1, 3, 4, 6, 7, 8, 13))
+                    for i in (0, 1, 2, 3, 4, 6, 7, 8, 13))
     words = ['historical cities', 'emergency response', 'transportation networks', 'campuses in 3D', 'spatial reasoning in AI']
 
     ld = {
