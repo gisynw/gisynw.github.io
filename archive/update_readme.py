@@ -40,7 +40,7 @@ This website serves as a professional portfolio showcasing academic journey, res
 
 ## Contact Information
 
-- **Email**: yananwu@uca.edu
+- **Email**: ywu@uca.edu
 - **GitHub**: [gisynw](https://github.com/gisynw)
 - **LinkedIn**: [giswu](https://www.linkedin.com/in/giswu/)
 - **Medium**: [ywu120766](https://ywu120766.medium.com/)
@@ -58,7 +58,7 @@ This project is licensed under the MIT License - see the LICENSE file for detail
     print("Successfully updated README.md")
     print("Updated information:")
     print("- Position: Assistant Professor at Central Arkansas University")
-    print("- Email: yananwu@uca.edu")
+    print("- Email: ywu@uca.edu")
     print("- Faculty page link updated")
     print("- Removed 'Dr.' title for humility")
 

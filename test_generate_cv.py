@@ -2,7 +2,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from bs4 import BeautifulSoup
-from generate_cv import extract_info_from_html, generate_cv_html
+from generate_cv import extract_info_from_html, generate_cv_html, load_info
 
 
 with TemporaryDirectory() as directory:
@@ -39,8 +39,11 @@ with TemporaryDirectory() as directory:
     assert appointment.find('div').get_text() == 'GIS Analyst, City of Lewisville'
 print('CV extraction and rendering checks passed')
 
-info = extract_info_from_html(Path(__file__).with_name('index.html'))
+info = load_info()
 assert [sum(pub['category'] == label for pub in info['publications']) for label in
-        ('Journal Articles', 'Preprints', 'Conference Papers and Abstracts')] == [6, 2, 4]
-assert any("Master's thesis:" in entry for entry in info['education'])
+        ('Journal Articles', 'Preprints', 'Conference Papers and Abstracts')] == [7, 1, 4]
+assert sum(pub['subsection'] == 'Under review' for pub in info['publications']) == 1
+assert any("Thesis title:" in entry for entry in info['education'])
+assert info['contact']['email'] == 'ywu@uca.edu'
+generate_cv_html(info)
 assert not any("Master's thesis" in pub['text'] for pub in info['publications'])

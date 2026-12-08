@@ -3,10 +3,53 @@
 Script to generate a professional CV from HTML content
 """
 
+import json
 import re
 from pathlib import Path
 from html import escape
 from bs4 import BeautifulSoup
+
+PUBLICATION_LISTS = '#publications-list, #under-review-list, #preprints-list, #conference-publications-list'
+
+
+def extract_publications(soup):
+    """Read publication <li> items from the four list ids (also used by update_from_scholar)."""
+    publications = []
+    for pub_ul in soup.select(PUBLICATION_LISTS):
+        category = pub_ul.find_previous_sibling('h3')
+        heading = pub_ul.find_previous_sibling(['h3', 'h4'])
+        subsection = heading.get_text(strip=True) if heading and heading.name == 'h4' else None
+        for li in pub_ul.find_all('li'):
+            text = re.sub(r'\s+', ' ', li.get_text(" ", strip=True))
+            # Year: first 4-digit year in parentheses
+            year_match = re.search(r'\((\d{4})\)', text)
+            publications.append({
+                'category': category.get_text(strip=True) if category else 'Journal Articles',
+                'subsection': subsection,
+                'year': year_match.group(1) if year_match else "Unknown",
+                'content': "".join(str(x) for x in li.contents),  # keep links and formatting
+                'text': text,
+            })
+    return publications
+
+
+def publications_html(publications):
+    """Inverse of extract_publications: render publications into the four id'd lists."""
+    def items(match):
+        return ''.join(f"<li>{p['content']}</li>" for p in publications if match(p))
+    journal = lambda p: p['category'] == 'Journal Articles'
+    return (
+        '<h3>Journal Articles</h3><h4>Published</h4><ul id="publications-list">'
+        + items(lambda p: journal(p) and p['subsection'] != 'Under review')
+        + '</ul><h4>Under review</h4><ul id="under-review-list">'
+        + items(lambda p: journal(p) and p['subsection'] == 'Under review')
+        + '</ul><h3>Preprints</h3><ul id="preprints-list">'
+        + items(lambda p: p['category'] == 'Preprints')
+        + '</ul><h3>Conference Papers and Abstracts</h3><ul id="conference-publications-list">'
+        + items(lambda p: p['category'] == 'Conference Papers and Abstracts')
+        + '</ul>'
+    )
+
 
 def extract_info_from_html(html_file):
     """
@@ -60,29 +103,7 @@ def extract_info_from_html(html_file):
                     else:
                         info[key].append(line)
 
-    # --- Extract Publications ---
-    for pub_ul in soup.select('#publications-list, #under-review-list, #preprints-list, #conference-publications-list'):
-        category = pub_ul.find_previous_sibling('h3')
-        heading = pub_ul.find_previous_sibling(['h3', 'h4'])
-        subsection = heading.get_text(strip=True) if heading and heading.name == 'h4' else None
-        for li in pub_ul.find_all('li'):
-            text = li.get_text(" ", strip=True)
-            text = re.sub(r'\s+', ' ', text)
-            
-            # Extract Year - look for 4-digit year in parentheses
-            year_match = re.search(r'\((\d{4})\)', text)
-            year = year_match.group(1) if year_match else "Unknown"
-            
-            # Keep the full HTML content to preserve links and formatting
-            content_html = "".join([str(x) for x in li.contents])
-            
-            info['publications'].append({
-                'category': category.get_text(strip=True) if category else 'Journal Articles',
-                'subsection': subsection,
-                'year': year,
-                'content': content_html,
-                'text': text
-            })
+    info['publications'] = extract_publications(soup)
 
     # --- Extract Awards ---
     # Awards are organized by year in <h3> tags
@@ -272,11 +293,18 @@ li {{ margin-bottom: 8px; }}
 """
 
 
+DATA_FILE = Path(__file__).resolve().parent / 'data' / 'site.json'
+
+
+def load_info(path=DATA_FILE):
+    """data/site.json is the single source for the CV and the website (see build_site.py)."""
+    return json.loads(Path(path).read_text(encoding='utf-8'))
+
+
 def main():
     root = Path(__file__).resolve().parent
-    info = extract_info_from_html(root / 'index.html')
-    (root / 'cv.html').write_text(generate_cv_html(info), encoding='utf-8')
-    print('Generated cv.html from index.html')
+    (root / 'cv.html').write_text(generate_cv_html(load_info()), encoding='utf-8')
+    print('Generated cv.html from data/site.json')
 
 
 if __name__ == '__main__':

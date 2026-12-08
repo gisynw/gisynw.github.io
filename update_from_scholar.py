@@ -3,12 +3,13 @@
 
 Setup: python -m pip install -r requirements-scholar.txt
 Update: python update_from_scholar.py
-Then run python generate_cv.py to refresh the CV, and publish the HTML as usual.
+Edits data/site.json; then run python build_site.py and python generate_cv.py, and publish.
 Unreadable citation pages are reported and skipped; existing entries are preserved.
 """
 
 from html import escape, unescape
 from pathlib import Path
+import json
 import random
 import re
 import time
@@ -17,9 +18,10 @@ from urllib.parse import urlencode, urlsplit
 
 from bs4 import BeautifulSoup
 from archive.update_publications import generate_html_li
+from generate_cv import extract_publications, publications_html
 
 SCHOLAR_ID = 'xVDuszoAAAAJ'  # Linked from Yanan Wu's UCA faculty page.
-HTML_FILE = Path(__file__).resolve().with_name('index.html')
+DATA_FILE = Path(__file__).resolve().parent / 'data' / 'site.json'
 
 
 def normalize_title(title):
@@ -32,7 +34,7 @@ def normalize_title(title):
 def publication_list(content, list_id='publications-list'):
     match = re.search(r'<ul\b[^>]*\bid=[\"\']' + re.escape(list_id) + r'[\"\'][^>]*>(.*?)</ul>', content, re.S)
     if not match:
-        raise ValueError('Cannot find publications-list; index.html was not changed.')
+        raise ValueError('Cannot find publications-list; nothing was changed.')
     return match
 
 
@@ -150,19 +152,23 @@ def merge_publications(content, publications):
 
 
 def main():
-    original = HTML_FILE.read_bytes()
-    content = original.decode('utf-8')
+    # The merge logic works on HTML lists, so render the JSON publications as HTML,
+    # merge, then read them back; untouched entries round-trip unchanged.
+    original = DATA_FILE.read_bytes()
+    data = json.loads(original.decode('utf-8'))
+    content = publications_html(data['publications'])
     publications = fetch_and_parse_publications(SCHOLAR_ID, existing_titles(content))
     updated = merge_publications(content, publications)
     if updated == content:
-        print('No publications added. Check any warnings above; index.html unchanged.')
+        print('No publications added. Check any warnings above; data/site.json unchanged.')
         return
-    if HTML_FILE.read_bytes() != original:
-        raise RuntimeError('index.html changed during retrieval; rerun to preserve edits.')
-    temporary = HTML_FILE.with_suffix('.html.tmp')
-    temporary.write_bytes(updated.encode('utf-8'))
-    temporary.replace(HTML_FILE)
-    print(f'Added {len(publications)} missing publications to index.html.')
+    data['publications'] = extract_publications(BeautifulSoup(updated, 'html.parser'))
+    if DATA_FILE.read_bytes() != original:
+        raise RuntimeError('data/site.json changed during retrieval; rerun to preserve edits.')
+    temporary = DATA_FILE.with_suffix('.json.tmp')
+    temporary.write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    temporary.replace(DATA_FILE)
+    print(f'Added {len(publications)} missing publications to data/site.json. Now run build_site.py and generate_cv.py.')
 
 
 if __name__ == '__main__':

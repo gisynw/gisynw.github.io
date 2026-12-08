@@ -1,4 +1,4 @@
-﻿"""Offline checks: python test_update_from_scholar.py."""
+"""Offline checks: python test_update_from_scholar.py."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -63,12 +63,21 @@ except ValueError:
 else:
     raise AssertionError('Missing target must fail')
 with TemporaryDirectory() as directory:
-    target = Path(directory) / 'index.html'
+    target = Path(directory) / 'site.json'
+    content = '{"publications": []}'
     target.write_text(content, encoding='utf-8')
-    with patch.object(updater, 'HTML_FILE', target), patch.object(updater, 'fetch_and_parse_publications', side_effect=RuntimeError('403')):
+    with patch.object(updater, 'DATA_FILE', target), patch.object(updater, 'fetch_and_parse_publications', side_effect=RuntimeError('403')):
         try:
             updater.main()
         except RuntimeError:
             pass
     assert target.read_text(encoding='utf-8') == content
 print('Scholar deduplication, escaping, preservation, and failure checks passed')
+
+# JSON round trip: rendering then re-reading the real publications changes nothing.
+import json
+from bs4 import BeautifulSoup
+from generate_cv import extract_publications, publications_html
+real = json.loads(Path(__file__).with_name('data').joinpath('site.json').read_text(encoding='utf-8'))['publications']
+assert extract_publications(BeautifulSoup(publications_html(real), 'html.parser')) == real
+print('JSON publication round-trip check passed')

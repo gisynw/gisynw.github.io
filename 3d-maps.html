@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UCA Campus Atlas: a measured 3D model | Yanan Wu</title>
+<meta name="description" content="A measured, walkable 3D model of the University of Central Arkansas campus built from public LiDAR, aerial imagery and dated photographs, used in GIS teaching.">
+<meta name="author" content="Yanan Wu">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://gisynw.github.io/3d-maps.html">
+<meta property="og:title" content="UCA Campus Atlas: a measured 3D model | Yanan Wu">
+<meta property="og:description" content="A measured, walkable 3D model of the University of Central Arkansas campus built from public LiDAR, aerial imagery and dated photographs, used in GIS teaching.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gisynw.github.io/3d-maps.html">
+<meta property="og:image" content="https://gisynw.github.io/Images/site/earth.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="UCA Campus Atlas: a measured 3D model | Yanan Wu">
+<meta name="twitter:description" content="A measured, walkable 3D model of the University of Central Arkansas campus built from public LiDAR, aerial imagery and dated photographs, used in GIS teaching.">
+<link rel="icon" href="https://uca.edu/geography/wp-content/themes/ursidae/images/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="site-header">
+<nav class="wrap" aria-label="Main">
+<a class="brand" href="index.html"><img src="Images/site/avatar.jpg" alt="" width="42" height="42"><span><b>Yanan Wu</b><small>Geography, University of Central Arkansas</small></span></a>
+<div class="nav-links"><a href="index.html#about">About</a><a href="index.html#research">Research</a><a href="index.html#publications">Publications</a><a href="index.html#grants">Grants</a><a href="index.html#awards">Awards</a><a href="index.html#students">Students</a><a href="3d-maps.html" class="is-active" aria-current="page">3D Maps</a><a href="teaching.html">Teaching &amp; Outreach</a><a class="nav-cv" href="cv.html">CV</a></div>
+</nav>
+</header>
+<main id="top">
+<section class="hero">
+<img class="hero-bg" src="Images/site/hero.jpg" alt="" style="object-position:50% 50%">
+<div class="hero-shade" style="background:linear-gradient(90deg,rgba(5,8,22,.94) 0%,rgba(5,8,22,.82) 55%,rgba(5,8,22,.55) 100%)"></div>
+<div class="wrap hero-inner" style="min-height:560px">
+<div class="hero-text">
+<p class="hero-kicker rise">3D Maps · 2025–2026</p>
+<h1 class="rise d1" style="font-size:clamp(40px,5.6vw,68px);line-height:1.02">UCA Campus Atlas: a measured, walkable 3D model of the University of Central Arkansas</h1>
+<p class="hero-sub rise d2">Built for GIS teaching and faculty demonstrations. Every building record links to its sources and a height quality flag.</p>
+<div class="row rise d3" style="gap:12px"><a class="btn btn-light" href="https://gisyaliny.github.io/uca_3d_campus" target="_blank" rel="noopener">Open the atlas</a><a class="btn btn-outline-light" href="index.html#research">Back to research</a></div>
+<div class="stats rise d4"><div><b data-count="175">175</b><span>buildings and structures, 22 in Bear Village</span></div><div><b data-count="161">161</b><span>with a LiDAR height (117 medium, 44 low quality)</span></div><div><b data-count="173">173</b><span>roofs textured from 2023 ADOP imagery</span></div><div><b>236 m</b><span>field-walk route with elevation profile</span></div></div>
+</div>
+</div>
+</section>
+<section class="band">
+<div class="wrap">
+<h2 class="h2 reveal" style="margin-bottom:24px">From public sources to a web scene in five stages</h2>
+<div class="pipeline reveal"><div><b>1. Sources</b><span class=small>LiDAR point cloud, ADOP orthophoto, OpenStreetMap, dated photographs</span></div><div><b>2. Footprints and IDs</b><span class=small>Stable building IDs, UCA name crosswalk, use classes</span></div><div><b>3. Heights and QA</b><span class=small>Roof estimator on classified returns, quality flag per building</span></div><div><b>4. Roofs and imagery</b><span class=small>Flat, stepped and pitched roof meshes registered to aerial photos</span></div><div><b>5. Release</b><span class=small>Atlas, Cesium globe, first-person walk, Blender scenes, GeoJSON</span></div></div>
+<div class="step reveal" style="margin-top:40px">
+<div class="txt"><h3>One number per roof hides real structure, so the model says when it does</h3>
+<p class="lead">Torreyson Library’s LiDAR profile shows two roof bands. The atlas reports 8.6 m for the representative roof and notes the smaller upper surface near 13 m. The photographed roof study resolves three tiers.</p></div>
+<figure><p class="small muted">Torreyson Library roof tiers, metres above local ground</p>
+<div class="bar"><span>Upper wing</span><i style="width:97%"></i><span>12.6</span></div><div class="bar"><span>Main wing</span><i style="width:65%"></i><span>8.4</span></div><div class="bar"><span>Projections</span><i style="width:34%"></i><span>4.4</span></div>
+<figcaption>Atlas representative value: 8.6 m, flagged for multiple roof levels.</figcaption></figure>
+</div>
+<div class="step flip reveal">
+<div class="txt"><h3>Photographs on measured geometry</h3><p class="lead">Façades come from dated photographs, draped on LiDAR roof geometry. Dimensions not visible in photos are estimates.</p></div>
+<figure><button type="button" data-lightbox="Images/site/thompson.jpg" data-alt="Thompson Hall model"><img src="Images/site/thompson.jpg" alt="Thompson Hall: photographed façade on LiDAR roof geometry" loading="lazy"></button><figcaption>Thompson Hall: photographed façade on LiDAR roof geometry.</figcaption></figure>
+</div>
+<div class="step reveal">
+<div class="txt"><h3>Walk the plaza, or see the whole campus</h3><p class="lead">The same records drive a first-person walk, an illustrated basemap and a whole-campus scene over the 2023 Arkansas orthophoto.</p></div>
+<figure><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><button type="button" data-lightbox="Images/site/plaza.jpg" data-alt="Harding Centennial Plaza" style="padding:4px"><img src="Images/site/plaza.jpg" alt="Harding Centennial Plaza" loading="lazy"></button><button type="button" data-lightbox="Images/site/atlas.jpg" data-alt="Illustrated campus basemap" style="padding:4px"><img src="Images/site/atlas.jpg" alt="Illustrated campus basemap" loading="lazy"></button><button type="button" data-lightbox="Images/site/aerial.jpg" data-alt="Buildings over aerial imagery" style="padding:4px"><img src="Images/site/aerial.jpg" alt="Buildings over aerial imagery" loading="lazy"></button><button type="button" data-lightbox="Images/site/hero.jpg" data-alt="Whole campus scene" style="padding:4px"><img src="Images/site/hero.jpg" alt="Whole campus scene" loading="lazy"></button></div></figure>
+</div>
+</div>
+</section>
+<section class="band tint">
+<div class="wrap">
+<h2 class="h2 reveal" style="margin-bottom:24px">A three-minute classroom walkthrough</h2>
+<div class="grid reveal"><div class="card"><p class="pill" style="display:inline-block;margin-bottom:10px">Step 1</p><h3 style="font-size:22px;margin-bottom:8px">Search and read a record</h3><p class="muted">Search Geography, open Burdick Hall: its source, geometry and the 11.4 m roof estimate with its quality flag.</p></div><div class="card"><p class="pill" style="display:inline-block;margin-bottom:10px">Step 2</p><h3 style="font-size:22px;margin-bottom:8px">Query by attribute</h3><p class="muted">Filter academic buildings to 15 m and over: seven of 21 meet the threshold. Color by footprint rank from a joined table.</p></div><div class="card"><p class="pill" style="display:inline-block;margin-bottom:10px">Step 3</p><h3 style="font-size:22px;margin-bottom:8px">Export and analyse</h3><p class="muted">Export GIS downloads footprints with IDs, uses, heights and flags as GeoJSON for joins in ArcGIS or Python.</p></div></div>
+<p class="small muted reveal" style="margin-top:28px">Sources: 2023 Arkansas ADOP orthophoto, public LiDAR survey (Dec 2023 to Jan 2024), OpenStreetMap contributors, and Wikimedia Commons photographs credited per building. AI-generated views are labelled as appearance hypotheses.</p>
+</div>
+</section>
+</main>
+<div class="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged figure"><button type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button><img alt=""></div>
+<footer class="site-footer">
+<div class="wrap cols">
+<div style="display:flex;flex-direction:column;gap:14px">
+<div class="who"><img src="Images/site/avatar.jpg" alt="" width="52" height="52"><div><b>Yanan Wu</b> <span class="zh" style="color:#ddd0f0;font-size:18px">吴亚南</span></div></div>
+<p style="color:#ddd0f0">Assistant Professor, Department of Geography<br>University of Central Arkansas, Conway, AR<br><a href="mailto:ywu@uca.edu" style="color:#fff">ywu@uca.edu</a></p>
+<div class="social on-dark"><a href="https://github.com/gisynw" aria-label="GitHub" title="GitHub" target="_blank" rel="noopener"><i class="fa-brands fa-github" aria-hidden="true"></i></a><a href="https://ywu120766.medium.com/" aria-label="Medium" title="Medium" target="_blank" rel="noopener"><i class="fa-brands fa-medium" aria-hidden="true"></i></a><a href="https://www.linkedin.com/in/giswu/" aria-label="LinkedIn" title="LinkedIn" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i></a><a href="https://scholar.google.com/citations?user=xVDuszoAAAAJ&amp;hl=en" aria-label="Google Scholar" title="Google Scholar" target="_blank" rel="noopener"><i class="fa-brands fa-google-scholar" aria-hidden="true"></i></a><a href="mailto:ywu@uca.edu" aria-label="Email" title="Email"><i class="fa-solid fa-envelope" aria-hidden="true"></i></a></div>
+</div>
+<div class="links"><h4>Explore</h4><a href="index.html#about">About</a><a href="index.html#research">Research</a><a href="index.html#publications">Publications</a><a href="3d-maps.html">3D Maps</a><a href="teaching.html">Teaching &amp; Outreach</a><a href="cv.html">Curriculum vitae</a></div>
+<div class="links"><h4>Elsewhere</h4><a href="https://github.com/gisynw" target="_blank" rel="noopener">GitHub</a><a href="https://ywu120766.medium.com/" target="_blank" rel="noopener">Medium</a><a href="https://www.linkedin.com/in/giswu/" target="_blank" rel="noopener">LinkedIn</a><a href="https://scholar.google.com/citations?user=xVDuszoAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a><a href="https://uca.edu/geography/faculty/yanan-wu/" target="_blank" rel="noopener">UCA faculty page</a></div>
+</div>
+<div class="wrap copy">© 2026 Yanan Wu · Department of Geography, University of Central Arkansas</div>
+</footer>
+<a class="to-top" href="#top" aria-label="Back to top"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></a>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

@@ -1,38 +1,39 @@
 # Yanan Wu's Personal Website
 
-This repository contains the source code for Yanan Wu's personal academic website. Yanan Wu is an Assistant Professor in the Department of Geography at Central Arkansas University, specializing in Geospatial Information Sciences.
+Source for [gisynw.github.io](https://gisynw.github.io), the academic website of Yanan Wu (吴亚南), Assistant Professor in the Department of Geography at the University of Central Arkansas.
 
-## About the Website
+## Pages
 
-This website serves as a professional portfolio showcasing academic journey, research projects, publications, and teaching experience. It features a modern, responsive design with smooth animations and interactive elements.
+- `index.html`: hero, about, research, 3D maps, publications, grants, awards, students
+- `3d-maps.html`: UCA Campus Atlas
+- `historical-maps.html`: case study for the IJGIS 2026 georeferencing paper
+- `teaching.html`: courses, evaluations, presentations, web maps and tutorials, service
+- `cv.html`: generated CV
 
-## Website Sections
+These HTML files are generated; do not edit them by hand.
 
-- **About Me**
-  - Professional background
-  - Education history
-  - Academic appointments
-  - Contact information
+## Updating content
 
-- **Research & Projects**
-  - GIScience research
-  - Tools & Addins development
-  - WebGIS applications
-  - Interactive project showcases
+CV data (publications, grants, awards, presentations, courses, service) lives in `data/site.json`. Site-only copy is in `build_site.py`, styling in `assets/site.css`, and behaviour in `assets/site.js`.
 
-- **Academic Information**
-  - Publications
-  - Teaching experience
-  - Awards and honors
-  - Conference presentations
+```powershell
+python -m pip install -r requirements-scholar.txt
+python update_from_scholar.py   # optional: add new Google Scholar publications to data/site.json
+python build_site.py            # rebuild the four pages
+python generate_cv.py           # rebuild cv.html
+python test_generate_cv.py; python test_update_from_scholar.py
+```
 
-## Contact Information
+The previous single-page site is kept at `archive/index-2025.html`.
 
-- **Email**: yananwu@uca.edu
+## Contact
+
+- **Email**: ywu@uca.edu
 - **GitHub**: [gisynw](https://github.com/gisynw)
 - **LinkedIn**: [giswu](https://www.linkedin.com/in/giswu/)
 - **Medium**: [ywu120766](https://ywu120766.medium.com/)
-- **Faculty Page**: [Central Arkansas University](https://uca.edu/geography/faculty/yanan-wu/)
+- **Google Scholar**: [Yanan Wu](https://scholar.google.com/citations?user=xVDuszoAAAAJ&hl=en)
+- **Faculty page**: [University of Central Arkansas](https://uca.edu/geography/faculty/yanan-wu/)
 
 ## License
 
