@@ -186,7 +186,7 @@ a:hover .play span { transform: scale(1.08); }
 
 /* Case pages */
 .case-hero { background: #0f1d17; color: #fff; }
-.case-hero .row { padding-top: 64px; padding-bottom: 64px; align-items: center; }
+.case-hero > .row { padding-top: 64px; padding-bottom: 64px; align-items: center; }
 .case-stats { border-top: 1px solid #22372c; }
 .case-stats .grid { padding-top: 28px; padding-bottom: 36px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 .case-stats b { display: block; font: 600 46px/1 var(--serif); }
@@ -241,11 +241,6 @@ a:hover .play span { transform: scale(1.08); }
   .nav-links a { flex: none; }
   .brand small { display: none; }
 }
-@media (max-width: 600px) {
-  .hero-inner { min-height: 0; padding-top: 48px; }
-  .panel-body { padding: 24px; }
-  .step.flip { flex-direction: column; }
-}
 
 /* About: photo, intro and links in a left column; CV lists fill the right column on wide screens */
 .about { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 48px; align-items: start; }
@@ -283,3 +278,15 @@ a:hover .play span { transform: scale(1.08); }
 .city-photos span { font-size: 14px; color: #e8ecf6; padding: 8px 12px; }
 @keyframes photo-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .city-photos.is-on { animation: none; } }
+
+@media (max-width: 600px) {
+  .wrap { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+  .band, .case-hero > .row { padding-block: 32px; }
+  .hero-inner { min-height: 0; padding-block: 32px; row-gap: 24px; }
+  .about { gap: 20px; }
+  .about-intro { gap: 12px; }
+  .row:has(> .btn + .btn) { flex-wrap: nowrap; }
+  .btn { min-height: 44px; padding: 8px 12px; font-size: 15px; line-height: 1.25; text-align: center; }
+  .panel-body { padding: 20px; }
+  .step { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding-block: 20px; }
+}
