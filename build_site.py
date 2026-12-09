@@ -185,30 +185,13 @@ def home(d):
         ('Florence', 43.77, 11.26, 'Florence · ICC 2021'),
         ('Syracuse', 43.05, -76.15, 'Syracuse · UCGIS 2022'),
         ('Redlands', 34.06, -117.18, 'Redlands · AutoCarto 2022'),
-        ('Laredo', 27.53, -99.49, 'Laredo · SWAAG'),
+        ('Laredo', 27.53, -99.49, 'Laredo · SWAAG 2022'),
         ('Washington', 38.90, -77.04, 'Washington, DC · AAG 2019'),
         ('Cambridge', 42.37, -71.11, 'Cambridge, MA · Harvard CGA 2026'),
     ]
-    # Conference and milestone photos, keyed by index into `cities`; captions from the 2025 site.
-    # Not placed on the globe: AAG 2020 (held online), Images/presentation/aag2022.png.
-    photos = {1: [('talk_graduate', 'Becoming Dr. Wu, UT Dallas 2024'), ('talk_3mt', 'Three Minute Thesis, UT Dallas')],
-              5: [('talk_aag_denver', 'AAG 2023, Denver'), ('talk_usgif', 'USGIF at GEOINT 2022, Denver')],
-              6: [('talk_hawaii', 'AAG 2024, Honolulu')],
-              7: [('talk_icc_africa', 'ICC 2023, Cape Town')],
-              8: [('talk_icc2021', 'ICC 2021, Florence')],
-              9: [('talk_ucgis', 'UCGIS 2022, Syracuse')],
-              10: [('talk_autocarto', 'AutoCarto 2022, Redlands')],
-              11: [('talk_swaag', 'SWAAG, Laredo')],
-              12: [('talk_aag2019', 'AAG 2019, Washington, DC')]}
     globe_json = json.dumps([{'lat': la, 'lon': lo, 'label': lb} for _, la, lo, lb in cities], ensure_ascii=False)
-    cam = ' <i class="fa-solid fa-camera" aria-hidden="true"></i>'
-    chips = ''.join(f'<button type="button" data-city="{i}"{" class=is-on" if i == 0 else ""}>{e(c[0])}{cam if i in photos else ""}</button>'
-                    for i, c in enumerate(cities))
-    city_photos = ''.join(
-        f'<div class="city-photos{" is-on" if i == 0 else ""}" data-for="{i}">' + (''.join(
-            f'<button type="button" data-lightbox="Images/site/{f}.jpg" data-alt="{e(c)}"><img src="Images/site/{f}.jpg" alt="{e(c)}" loading="lazy"><span>{e(c)}</span></button>'
-            for f, c in photos[i]) if i in photos else '<p>Cities marked <i class="fa-solid fa-camera" aria-hidden="true"></i> have photos. Tap one to see it.</p>') + '</div>'
-        for i in range(len(cities)))
+    chips = ''.join(f'<button type="button" data-city="{i}"{" class=is-on" if i == 0 else ""}>{e(cities[i][0])}</button>'
+                    for i in (0, 1, 2, 3, 4, 6, 7, 8, 13))
     words = ['historical cities', 'emergency response', 'transportation networks', 'campuses in 3D', 'spatial reasoning in AI']
 
     ld = {
@@ -245,9 +228,8 @@ def home(d):
 </div>
 <div class="globe-box rise d3">
 <canvas id="globe" role="img" aria-label="Globe with arcs from Conway, Arkansas to places Yanan Wu studied, worked and presented"></canvas>
-<p class="globe-note">Drag to spin. Arcs link Conway to places I studied, worked and presented; pick a city marked <i class="fa-solid fa-camera" aria-hidden="true"></i> to see photos.</p>
+<p class="globe-note">Drag to spin. Arcs link Conway to places I studied, worked and presented.</p>
 <div class="cities">{chips}</div>
-<div class="city-photo-box" aria-live="polite">{city_photos}</div>
 <script type="application/json" id="globe-data">{globe_json}</script>
 </div>
 </div>
@@ -394,7 +376,6 @@ def home(d):
 </div>
 </section>
 </main>
-{LIGHTBOX}
 '''
     return out + footer()
 
@@ -557,8 +538,30 @@ def teaching(d):
     evals = [('materials/UCA_Teachign_Evaluation.pdf', 'UCA evaluation, April 2026'),
              ('materials/Yanan Wu Observation 10-24.pdf', 'Clark evaluation, October 2024'),
              ('materials/TeachingReview.pdf', 'UTD peer observation, 2021')]
-    photos = [('talk_aag_denver', 'AAG 2023, Denver'), ('talk_hawaii', 'AAG 2024, Honolulu'),
-              ('talk_icc_africa', 'ICC 2023'), ('talk_autocarto', 'AutoCarto 2022, Redlands')]
+    # Photos pinned to globe cities; captions from the 2025 site. Index 0 (Conway) is the arc origin
+    # and has no chip. Not placed: AAG 2020, held online (Images/presentation/aag2022.png).
+    places = [
+        ('Conway', 35.09, -92.44, 'Conway, AR', []),
+        ('Honolulu', 21.31, -157.86, 'Honolulu · AAG 2024', [('talk_hawaii', 'AAG 2024, Honolulu')]),
+        ('Cape Town', -33.92, 18.42, 'Cape Town · ICC 2023', [('talk_icc_africa', 'ICC 2023, Cape Town')]),
+        ('Denver', 39.74, -104.99, 'Denver · AAG 2023, GEOINT 2022',
+         [('talk_aag_denver', 'AAG 2023, Denver'), ('talk_usgif', 'USGIF at GEOINT 2022, Denver')]),
+        ('Redlands', 34.06, -117.18, 'Redlands · AutoCarto 2022', [('talk_autocarto', 'AutoCarto 2022, Redlands')]),
+        ('Syracuse', 43.05, -76.15, 'Syracuse · UCGIS 2022', [('talk_ucgis', 'UCGIS 2022, Syracuse')]),
+        ('Laredo', 27.53, -99.49, 'Laredo · SWAAG 2022', [('talk_swaag', 'SWAAG 2022, Laredo')]),
+        ('Florence', 43.77, 11.26, 'Florence · ICC 2021', [('talk_icc2021', 'ICC 2021, Florence')]),
+        ('Washington', 38.90, -77.04, 'Washington, DC · AAG 2019', [('talk_aag2019', 'AAG 2019, Washington, DC')]),
+        ('Dallas', 32.99, -96.75, 'Dallas · UT Dallas',
+         [('talk_graduate', 'Becoming Dr. Wu, UT Dallas 2024'), ('talk_3mt', 'Three Minute Thesis, UT Dallas')]),
+    ]
+    globe_json = json.dumps([{'lat': la, 'lon': lo, 'label': lb} for _, la, lo, lb, _ in places], ensure_ascii=False)
+    chips = ''.join(f'<button type="button" data-city="{i}"{" class=is-on" if i == 1 else ""}>{e(c[0])}</button>'
+                    for i, c in enumerate(places) if i)
+    city_photos = ''.join(
+        f'<div class="city-photos{" is-on" if i == 1 else ""}" data-for="{i}">' + ''.join(
+            f'<button type="button" data-lightbox="Images/site/{f}.jpg" data-alt="{e(c)}"><img src="Images/site/{f}.jpg" alt="Yanan Wu at {e(c)}" loading="lazy"><span>{e(c)}</span></button>'
+            for f, c in pl[4]) + '</div>'
+        for i, pl in enumerate(places) if i)
     projects = [('Ipyleaflet &amp; ipywidgets: interactive map in Python', 'https://ywu120766.medium.com/ipyleaflet-ipywidgets-interactive-map-in-jupyter-notebook-a6ba76586cb5', None, 'ipyleaflet'),
                 ('ArcGIS Dashboard &amp; ArcGIS API for Python', 'https://www.arcgis.com/apps/dashboards/009d082a54e74019a1568b634869d773', 'https://ywu120766.medium.com/publish-a-web-map-on-arcgis-online-using-arcgis-api-for-python-a7b3dc639ed7', 'dashboard'),
                 ('Leaflet in R: ban type of street in Worcester', f'{SITE}/leafletRMap/', 'https://github.com/gisynw/leafletRMap', 'leafletr'),
@@ -588,7 +591,15 @@ def teaching(d):
 <h1 class="rise d1" style="font-size:clamp(38px,5vw,62px);line-height:1.04">Teaching GIS by doing it, and sharing the work beyond the classroom</h1>
 <p class="lead rise d2">Courses in cartography, GIS programming and field methods at UCA, after teaching at Clark University and UT Dallas. {talks} talks since 2019.</p>
 </div>
-<div class="grid rise d3" style="margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))">{"".join(f'<figure style="margin:0"><button type="button" class="photo-btn" data-lightbox="Images/site/{f}.jpg" data-alt="{c}"><img src="Images/site/{f}.jpg" alt="Yanan Wu presenting at {c}" loading="lazy" style="border-radius:10px;aspect-ratio:4/3;object-fit:cover;width:100%"></button><figcaption class="small" style="color:#d6cfe6;margin-top:6px">{c}</figcaption></figure>' for f, c in photos)}</div>
+<div class="places rise d3">
+<div class="globe-box">
+<canvas id="globe" role="img" aria-label="Globe with arcs from Conway, Arkansas to cities where Yanan Wu presented"></canvas>
+<p class="globe-note">Drag to spin. Pick a city to see photos; click a photo to enlarge it.</p>
+<div class="cities">{chips}</div>
+<script type="application/json" id="globe-data">{globe_json}</script>
+</div>
+<div class="city-photo-box" aria-live="polite">{city_photos}</div>
+</div>
 </div>
 </section>
 <section id="courses" class="band">

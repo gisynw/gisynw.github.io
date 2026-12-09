@@ -189,6 +189,8 @@ if (canvas && canvas.getContext) {
     setOn(chips, (x) => x === b);
     setOn($$('.city-photos'), (x) => x.dataset.for === b.dataset.city);  // photos pinned to this city
   }));
+  const start = chips.find((b) => b.classList.contains('is-on'));
+  if (start && start.dataset.city !== '0') start.click();
   const draw = (now) => {
     const W = canvas.width, H = canvas.height; if (!W || !H) return;
     const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.43, lc = g.lam * D2R, pc = g.phi * D2R, sp = Math.sin(pc), cp = Math.cos(pc);

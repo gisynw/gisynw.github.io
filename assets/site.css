@@ -266,16 +266,15 @@ a:hover .play span { transform: scale(1.08); }
 .lightbox figcaption { color: #e8ecf6; font-size: 15px; text-align: center; }
 .lightbox figcaption:empty { display: none; }
 .lightbox img { max-height: 82vh; }
-/* Photos pinned to the selected globe city */
-.city-photo-box { width: 100%; max-width: 520px; min-height: 132px; }
-.city-photos { display: none; gap: 12px; justify-content: center; }
+/* Teaching page: globe with photos pinned to the selected city */
+.places { display: flex; flex-wrap: wrap; gap: 32px 48px; align-items: center; margin-top: 36px; }
+.places .globe-box { flex: 1 1 380px; }
+.city-photo-box { flex: 1.3 1 440px; min-width: 0; }
+.city-photos { display: none; gap: 14px; }
 .city-photos.is-on { display: flex; animation: photo-in .6s var(--ease); }
-.city-photos p { align-self: center; font-size: 14px; color: #aeb8cf; text-align: center; }
-.city-photos button { flex: 0 1 220px; padding: 0; border: 1px solid rgba(255, 255, 255, .28); border-radius: 10px; overflow: hidden; background: rgba(255, 255, 255, .06); cursor: zoom-in; display: flex; flex-direction: column; text-align: left; transition: transform .4s var(--ease), border-color .4s var(--ease); }
+.city-photos button { flex: 1 1 0; min-width: 0; max-width: 560px; padding: 0; border: 1px solid rgba(255, 255, 255, .28); border-radius: 12px; overflow: hidden; background: rgba(255, 255, 255, .06); cursor: zoom-in; display: flex; flex-direction: column; text-align: left; transition: transform .4s var(--ease), border-color .4s var(--ease); }
 .city-photos button:hover, .city-photos button:focus-visible { transform: translateY(-3px); border-color: #fff; }
 .city-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
-.city-photos span { font-size: 13px; color: #e8ecf6; padding: 6px 10px; }
-.cities button .fa-camera { font-size: 11px; opacity: .75; margin-left: 2px; }
-.photo-btn { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 10px; }
+.city-photos span { font-size: 14px; color: #e8ecf6; padding: 8px 12px; }
 @keyframes photo-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .city-photos.is-on { animation: none; } }
