@@ -242,7 +242,7 @@ def home(d):
 <h2 class="h2">Hi, I’m Yanan <span class="zh">吴亚南</span></h2>
 <p class="lead">I am a geographer and GIScientist in the Department of Geography at the University of Central Arkansas. I build spatial methods and GeoAI tools that turn messy records, maps and sensor data into evidence about how places work, and I bring the same tools into GIS classrooms.</p>
 <div class="row" style="gap:12px;align-items:center"><a class="btn btn-primary" href="cv.html">Curriculum vitae</a><a class="btn btn-ghost" href="{UCA_PAGE}" target="_blank" rel="noopener">UCA faculty page</a>{social('on-light')}</div>
-<div class="grid" style="margin-top:10px;align-items:start">
+<div style="margin-top:10px;display:flex;flex-direction:column;gap:28px">
 <div><h3 style="font-size:24px;margin-bottom:10px">Education</h3>{edu}</div>
 <div><h3 style="font-size:24px;margin-bottom:10px">Appointments</h3>{apt}</div>
 </div>
@@ -315,14 +315,13 @@ def home(d):
 
     # Publications timeline
     kinds = [('all', 'All'), ('journal', 'Journal articles'), ('review', 'Under review'), ('preprint', 'Preprints'), ('conference', 'Conference')]
-    tag = {'journal': 'Journal article', 'review': 'Under review', 'preprint': 'Preprint', 'conference': 'Conference'}
     by_year = {}
     for p in pubs:
         by_year.setdefault(p['year'], []).append(p)
     order = sorted(by_year.items(), key=lambda kv: kv[0], reverse=True)
     pub_html = year_groups(order, lambda p: (
         f'<div class="pub k-{pub_kind(p)}" data-k="{pub_kind(p)}" data-year="{e(p["year"])}">'
-        f'<p class="cite">{p["content"]}</p><span class="tag">{tag[pub_kind(p)]}</span></div>'))
+        f'<p class="cite">{p["content"]}</p></div>'))
     out += f'''<section id="publications" class="band">
 <div class="wrap">
 <div class="head-row reveal"><div><h2 class="h2">Publications</h2><p class="lead" id="pub-summary" style="margin-top:10px" aria-live="polite">{len(pubs)} publications.</p></div>
@@ -536,19 +535,21 @@ def teaching(d):
              ('materials/TeachingReview.pdf', 'UTD peer observation, 2021')]
     photos = [('talk_aag_denver', 'AAG 2023, Denver'), ('talk_hawaii', 'AAG 2024, Honolulu'),
               ('talk_icc_africa', 'ICC 2023'), ('talk_autocarto', 'AutoCarto 2022, Redlands')]
-    projects = [('Ipyleaflet &amp; ipywidgets: interactive map in Python', 'https://ywu120766.medium.com/ipyleaflet-ipywidgets-interactive-map-in-jupyter-notebook-a6ba76586cb5', None),
-                ('ArcGIS Dashboard &amp; ArcGIS API for Python', 'https://www.arcgis.com/apps/dashboards/009d082a54e74019a1568b634869d773', 'https://ywu120766.medium.com/publish-a-web-map-on-arcgis-online-using-arcgis-api-for-python-a7b3dc639ed7'),
-                ('Leaflet in R: ban type of street in Worcester', f'{SITE}/leafletRMap/', 'https://github.com/gisynw/leafletRMap'),
-                ('Leaflet in R: designated shellfish growing areas in Boston', f'{SITE}/DSGA/', 'https://github.com/gisynw/DSGA'),
-                ('Shiny in R: housing mortgages across the U.S.', f'{SITE}/shinylive/', 'https://github.com/gisynw/shinylive'),
-                ('ArcGIS JavaScript API: mapping solar panels in Providence', f'{SITE}/SolarPanel_Providence/', 'https://github.com/gisynw/SolarPanel_Providence'),
-                ('How to divide linestring (sf) into equal segments with R', 'https://ywu120766.medium.com/how-to-divide-linestring-sf-into-equal-segments-with-r-935a9ebaec7a', None)]
-    def project_card(title, url, extra):
+    projects = [('Ipyleaflet &amp; ipywidgets: interactive map in Python', 'https://ywu120766.medium.com/ipyleaflet-ipywidgets-interactive-map-in-jupyter-notebook-a6ba76586cb5', None, 'ipyleaflet'),
+                ('ArcGIS Dashboard &amp; ArcGIS API for Python', 'https://www.arcgis.com/apps/dashboards/009d082a54e74019a1568b634869d773', 'https://ywu120766.medium.com/publish-a-web-map-on-arcgis-online-using-arcgis-api-for-python-a7b3dc639ed7', 'dashboard'),
+                ('Leaflet in R: ban type of street in Worcester', f'{SITE}/leafletRMap/', 'https://github.com/gisynw/leafletRMap', 'leafletr'),
+                ('Leaflet in R: designated shellfish growing areas in Boston', f'{SITE}/DSGA/', 'https://github.com/gisynw/DSGA', 'dsga'),
+                ('Shiny in R: housing mortgages across the U.S.', f'{SITE}/shinylive/', 'https://github.com/gisynw/shinylive', 'shiny'),
+                ('ArcGIS JavaScript API: mapping solar panels in Providence', f'{SITE}/SolarPanel_Providence/', 'https://github.com/gisynw/SolarPanel_Providence', 'solar'),
+                ('How to divide linestring (sf) into equal segments with R', 'https://ywu120766.medium.com/how-to-divide-linestring-sf-into-equal-segments-with-r-935a9ebaec7a', None, 'linestring')]
+    def project_card(title, url, extra, thumb):
         more = ''
         if extra:
             kind = 'Code' if 'github.com' in extra else 'Blog'
             more = f' · <a href="{e(extra)}" target="_blank" rel="noopener">{kind}</a>'
-        return (f'<div class="card"><h3 style="font-size:20px;margin-bottom:10px"><a href="{e(url)}" target="_blank" rel="noopener" '
+        return (f'<div class="card"><a href="{e(url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">'
+                f'<img src="Images/site/proj_{thumb}.jpg" alt="" width="800" height="500" loading="lazy" '
+                f'style="display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border-radius:8px;margin-bottom:14px;border:1px solid var(--line)"></a><h3 style="font-size:20px;margin-bottom:10px"><a href="{e(url)}" target="_blank" rel="noopener" '
                 f'style="color:inherit">{title}</a></h3><p class="small"><a href="{e(url)}" target="_blank" rel="noopener">Open</a>{more}</p></div>')
 
     pres = sorted(d['presentations'].items(), key=lambda kv: kv[0], reverse=True)
@@ -569,7 +570,7 @@ def teaching(d):
 <section id="courses" class="band">
 <div class="wrap">
 <h2 class="h2 reveal" style="margin-bottom:24px">Courses</h2>
-<div class="grid reveal" style="align-items:start">{courses}</div>
+<div class="reveal" style="display:flex;flex-direction:column;gap:20px">{courses}</div>
 </div>
 </section>
 <section id="evaluations" class="band tint">
