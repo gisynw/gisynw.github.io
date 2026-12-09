@@ -586,19 +586,19 @@ def teaching(d):
     out += f'''<main id="top">
 <section class="band dark">
 <div class="wrap">
-<div style="max-width:860px;display:flex;flex-direction:column;gap:16px">
+<div class="places">
+<div class="places-text">
 <p class="hero-kicker rise">Teaching &amp; Outreach</p>
 <h1 class="rise d1" style="font-size:clamp(38px,5vw,62px);line-height:1.04">Teaching GIS by doing it, and sharing the work beyond the classroom</h1>
 <p class="lead rise d2">Courses in cartography, GIS programming and field methods at UCA, after teaching at Clark University and UT Dallas. {talks} talks since 2019.</p>
 </div>
-<div class="places rise d3">
-<div class="globe-box">
+<div class="globe-box rise d3">
 <canvas id="globe" role="img" aria-label="Globe with arcs from Conway, Arkansas to cities where Yanan Wu presented"></canvas>
 <p class="globe-note">Drag to spin. Pick a city to see photos; click a photo to enlarge it.</p>
 <div class="cities">{chips}</div>
 <script type="application/json" id="globe-data">{globe_json}</script>
 </div>
-<div class="city-photo-box" aria-live="polite">{city_photos}</div>
+<div class="city-photo-box rise d3" aria-live="polite">{city_photos}</div>
 </div>
 </div>
 </section>

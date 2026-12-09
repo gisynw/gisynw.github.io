@@ -169,6 +169,8 @@ if (canvas && canvas.getContext) {
   };
   const arcs = CITIES.slice(1).map((c) => arc(CITIES[0], c));
   const g = { lam: -92, phi: 24, target: null, drag: null, idle: 0, focus: 0 };
+  let pulse = null;  // { path: arc samples (lat, lon, height), t0 } while a light travels between cities
+  const PULSE_MS = 1600;
   let dpr = 1;
   const size = () => { dpr = window.devicePixelRatio || 1; canvas.width = Math.round(canvas.clientWidth * dpr); canvas.height = Math.round(canvas.clientHeight * dpr); };
   size();
@@ -185,6 +187,7 @@ if (canvas && canvas.getContext) {
   const chips = $$('.cities button');
   chips.forEach((b) => b.addEventListener('click', () => {
     const i = Number(b.dataset.city), c = CITIES[i];
+    if (!reduce && i !== g.focus) pulse = { path: arc(CITIES[g.focus], c), t0: performance.now() };
     g.focus = i; g.target = { lam: c.lon, phi: Math.max(-45, Math.min(55, c.lat)) }; g.drag = null;
     setOn(chips, (x) => x === b);
     setOn($$('.city-photos'), (x) => x.dataset.for === b.dataset.city);  // photos pinned to this city
@@ -226,6 +229,42 @@ if (canvas && canvas.getContext) {
       ctx.stroke();
     });
     ctx.setLineDash([]);
+    if (pulse) {
+      const u = (now - pulse.t0) / PULSE_MS;
+      if (u >= 1) pulse = null;
+      else {
+        const ease = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+        const a = pulse.path, n = a.length / 3 - 1, head = ease * n, tail = Math.max(0, head - n * 0.35);
+        const at = (k) => {  // interpolated point at fractional sample k
+          const i0 = Math.min(n - 1, Math.floor(k)), f = k - i0, q = i0 * 3;
+          const la = a[q] + (a[q + 3] - a[q]) * f, lo = a[q + 1] + (a[q + 4] - a[q + 1]) * f, h = a[q + 2] + (a[q + 5] - a[q + 2]) * f;
+          return proj(Math.sin(la), Math.cos(la), lo, h);
+        };
+        // faint guide along the whole route
+        ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1.2 * dpr; ctx.beginPath();
+        let pen = false;
+        for (let k = 0; k <= n; k++) { const q = at(k); if (q[3]) { pen ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); pen = true; } else pen = false; }
+        ctx.stroke();
+        // fading tail
+        ctx.lineCap = 'round';
+        const steps = 24;
+        for (let s2 = 0; s2 < steps; s2++) {
+          const k0 = tail + (head - tail) * s2 / steps, k1 = tail + (head - tail) * (s2 + 1) / steps, p0 = at(k0), p1 = at(k1);
+          if (!p0[3] || !p1[3]) continue;
+          const w = (s2 + 1) / steps;
+          ctx.strokeStyle = 'rgba(214,200,255,' + w * 0.95 + ')'; ctx.lineWidth = (1 + 2.5 * w) * dpr;
+          ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+        }
+        ctx.lineCap = 'butt';
+        // glowing head
+        const hp = at(head);
+        if (hp[3]) {
+          const r = 14 * dpr, glowH = ctx.createRadialGradient(hp[0], hp[1], 0, hp[0], hp[1], r);
+          glowH.addColorStop(0, 'rgba(255,255,255,1)'); glowH.addColorStop(0.3, 'rgba(214,200,255,0.75)'); glowH.addColorStop(1, 'rgba(214,200,255,0)');
+          ctx.fillStyle = glowH; ctx.beginPath(); ctx.arc(hp[0], hp[1], r, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
     CITIES.forEach((c, j) => {
       const la = c.lat * D2R, p = proj(Math.sin(la), Math.cos(la), c.lon * D2R, 1);
       if (p[2] <= 0) return;
