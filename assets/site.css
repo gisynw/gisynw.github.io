@@ -246,3 +246,18 @@ a:hover .play span { transform: scale(1.08); }
   .panel-body { padding: 24px; }
   .step.flip { flex-direction: column; }
 }
+
+/* About: photo, intro and links in a left column; CV lists fill the right column on wide screens */
+.about { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 48px; align-items: start; }
+.about-intro { display: flex; flex-direction: column; gap: 18px; }
+.about-intro .portrait { width: 100%; max-width: 380px; height: auto; }
+.about-cv { display: flex; flex-direction: column; gap: 28px; padding-top: 6px; }
+@media (max-width: 900px) {
+  .about { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .about-intro .portrait { max-width: 340px; }
+}
+/* Courses: 2 x 2 on wide screens, one column on narrow ones */
+.course-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+@media (max-width: 900px) { .course-grid { grid-template-columns: minmax(0, 1fr); } }
+.about-cv .dated { grid-template-columns: 116px minmax(0, 1fr); }
+@media (max-width: 560px) { .dated, .about-cv .dated { grid-template-columns: minmax(0, 1fr); gap: 2px; } }

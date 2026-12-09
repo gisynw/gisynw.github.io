@@ -236,16 +236,16 @@ def home(d):
                   for y, t, r in map(dated, d['education']))
     apt = ''.join(f'<div class="dated"><b>{e(y)}</b><div>{e(t)}</div></div>' for y, t, _ in map(dated, d['appointments']))
     out += f'''<section id="about" class="band">
-<div class="wrap row reveal" style="align-items:flex-start">
-<img class="portrait" src="Images/site/official.jpg" alt="Portrait of Yanan Wu" width="340" height="425" loading="lazy" style="flex:0 1 340px">
-<div style="flex:1 1 480px;display:flex;flex-direction:column;gap:18px">
+<div class="wrap about reveal">
+<div class="about-intro">
+<img class="portrait" src="Images/site/official.jpg" alt="Portrait of Yanan Wu" width="340" height="425" loading="lazy">
 <h2 class="h2">Hi, I’m Yanan <span class="zh">吴亚南</span></h2>
 <p class="lead">I am a geographer and GIScientist in the Department of Geography at the University of Central Arkansas. I build spatial methods and GeoAI tools that turn messy records, maps and sensor data into evidence about how places work, and I bring the same tools into GIS classrooms.</p>
 <div class="row" style="gap:12px;align-items:center"><a class="btn btn-primary" href="cv.html">Curriculum vitae</a><a class="btn btn-ghost" href="{UCA_PAGE}" target="_blank" rel="noopener">UCA faculty page</a>{social('on-light')}</div>
-<div style="margin-top:10px;display:flex;flex-direction:column;gap:28px">
+</div>
+<div class="about-cv">
 <div><h3 style="font-size:24px;margin-bottom:10px">Education</h3>{edu}</div>
 <div><h3 style="font-size:24px;margin-bottom:10px">Appointments</h3>{apt}</div>
-</div>
 </div>
 </div>
 </section>
@@ -570,7 +570,7 @@ def teaching(d):
 <section id="courses" class="band">
 <div class="wrap">
 <h2 class="h2 reveal" style="margin-bottom:24px">Courses</h2>
-<div class="reveal" style="display:flex;flex-direction:column;gap:20px">{courses}</div>
+<div class="course-grid reveal">{courses}</div>
 </div>
 </section>
 <section id="evaluations" class="band tint">
