@@ -261,3 +261,21 @@ a:hover .play span { transform: scale(1.08); }
 @media (max-width: 900px) { .course-grid { grid-template-columns: minmax(0, 1fr); } }
 .about-cv .dated { grid-template-columns: 116px minmax(0, 1fr); }
 @media (max-width: 560px) { .dated, .about-cv .dated { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+/* Lightbox caption (figure wraps the enlarged image) */
+.lightbox figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 100%; }
+.lightbox figcaption { color: #e8ecf6; font-size: 15px; text-align: center; }
+.lightbox figcaption:empty { display: none; }
+.lightbox img { max-height: 82vh; }
+/* Photos pinned to the selected globe city */
+.city-photo-box { width: 100%; max-width: 520px; min-height: 132px; }
+.city-photos { display: none; gap: 12px; justify-content: center; }
+.city-photos.is-on { display: flex; animation: photo-in .6s var(--ease); }
+.city-photos p { align-self: center; font-size: 14px; color: #aeb8cf; text-align: center; }
+.city-photos button { flex: 0 1 220px; padding: 0; border: 1px solid rgba(255, 255, 255, .28); border-radius: 10px; overflow: hidden; background: rgba(255, 255, 255, .06); cursor: zoom-in; display: flex; flex-direction: column; text-align: left; transition: transform .4s var(--ease), border-color .4s var(--ease); }
+.city-photos button:hover, .city-photos button:focus-visible { transform: translateY(-3px); border-color: #fff; }
+.city-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.city-photos span { font-size: 13px; color: #e8ecf6; padding: 6px 10px; }
+.cities button .fa-camera { font-size: 11px; opacity: .75; margin-left: 2px; }
+.photo-btn { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 10px; }
+@keyframes photo-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .city-photos.is-on { animation: none; } }

@@ -68,6 +68,11 @@ def head(title, description, path, extra=''):
 '''
 
 
+LIGHTBOX = ('<div class="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged photo">'
+            '<button type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>'
+            '<figure><img alt=""><figcaption></figcaption></figure></div>')
+
+
 def social(theme):
     links = ''.join(
         f'<a href="{e(url)}" aria-label="{label}" title="{label}"'
@@ -184,9 +189,26 @@ def home(d):
         ('Washington', 38.90, -77.04, 'Washington, DC · AAG 2019'),
         ('Cambridge', 42.37, -71.11, 'Cambridge, MA · Harvard CGA 2026'),
     ]
+    # Conference and milestone photos, keyed by index into `cities`; captions from the 2025 site.
+    # Not placed on the globe: AAG 2020 (held online), Images/presentation/aag2022.png.
+    photos = {1: [('talk_graduate', 'Becoming Dr. Wu, UT Dallas 2024'), ('talk_3mt', 'Three Minute Thesis, UT Dallas')],
+              5: [('talk_aag_denver', 'AAG 2023, Denver'), ('talk_usgif', 'USGIF at GEOINT 2022, Denver')],
+              6: [('talk_hawaii', 'AAG 2024, Honolulu')],
+              7: [('talk_icc_africa', 'ICC 2023, Cape Town')],
+              8: [('talk_icc2021', 'ICC 2021, Florence')],
+              9: [('talk_ucgis', 'UCGIS 2022, Syracuse')],
+              10: [('talk_autocarto', 'AutoCarto 2022, Redlands')],
+              11: [('talk_swaag', 'SWAAG, Laredo')],
+              12: [('talk_aag2019', 'AAG 2019, Washington, DC')]}
     globe_json = json.dumps([{'lat': la, 'lon': lo, 'label': lb} for _, la, lo, lb in cities], ensure_ascii=False)
-    chips = ''.join(f'<button type="button" data-city="{i}"{" class=is-on" if i == 0 else ""}>{e(cities[i][0])}</button>'
-                    for i in (0, 1, 2, 3, 4, 6, 7, 8, 13))
+    cam = ' <i class="fa-solid fa-camera" aria-hidden="true"></i>'
+    chips = ''.join(f'<button type="button" data-city="{i}"{" class=is-on" if i == 0 else ""}>{e(c[0])}{cam if i in photos else ""}</button>'
+                    for i, c in enumerate(cities))
+    city_photos = ''.join(
+        f'<div class="city-photos{" is-on" if i == 0 else ""}" data-for="{i}">' + (''.join(
+            f'<button type="button" data-lightbox="Images/site/{f}.jpg" data-alt="{e(c)}"><img src="Images/site/{f}.jpg" alt="{e(c)}" loading="lazy"><span>{e(c)}</span></button>'
+            for f, c in photos[i]) if i in photos else '<p>Cities marked <i class="fa-solid fa-camera" aria-hidden="true"></i> have photos. Tap one to see it.</p>') + '</div>'
+        for i in range(len(cities)))
     words = ['historical cities', 'emergency response', 'transportation networks', 'campuses in 3D', 'spatial reasoning in AI']
 
     ld = {
@@ -223,8 +245,9 @@ def home(d):
 </div>
 <div class="globe-box rise d3">
 <canvas id="globe" role="img" aria-label="Globe with arcs from Conway, Arkansas to places Yanan Wu studied, worked and presented"></canvas>
-<p class="globe-note">Drag to spin. Arcs link Conway to places I studied, worked and presented.</p>
+<p class="globe-note">Drag to spin. Arcs link Conway to places I studied, worked and presented; pick a city marked <i class="fa-solid fa-camera" aria-hidden="true"></i> to see photos.</p>
 <div class="cities">{chips}</div>
+<div class="city-photo-box" aria-live="polite">{city_photos}</div>
 <script type="application/json" id="globe-data">{globe_json}</script>
 </div>
 </div>
@@ -241,7 +264,7 @@ def home(d):
 <img class="portrait" src="Images/site/official.jpg" alt="Portrait of Yanan Wu" width="340" height="425" loading="lazy">
 <h2 class="h2">Hi, I’m Yanan <span class="zh">吴亚南</span></h2>
 <p class="lead">I am a geographer and GIScientist in the Department of Geography at the University of Central Arkansas. I build spatial methods and GeoAI tools that turn messy records, maps and sensor data into evidence about how places work, and I bring the same tools into GIS classrooms.</p>
-<div class="row" style="gap:12px;align-items:center"><a class="btn btn-primary" href="cv.html">Curriculum vitae</a><a class="btn btn-ghost" href="{UCA_PAGE}" target="_blank" rel="noopener">UCA faculty page</a>{social('on-light')}</div>
+<div class="row" style="gap:12px;align-items:center"><a class="btn btn-primary" href="cv.html">Curriculum vitae</a><a class="btn btn-ghost" href="{UCA_PAGE}" target="_blank" rel="noopener">UCA faculty page</a></div>
 </div>
 <div class="about-cv">
 <div><h3 style="font-size:24px;margin-bottom:10px">Education</h3>{edu}</div>
@@ -371,6 +394,7 @@ def home(d):
 </div>
 </section>
 </main>
+{LIGHTBOX}
 '''
     return out + footer()
 
@@ -434,7 +458,7 @@ def maps3d():
 </div>
 </section>
 </main>
-<div class="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged figure"><button type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button><img alt=""></div>
+{LIGHTBOX}
 '''
     return out + footer()
 
@@ -498,7 +522,7 @@ def historical():
 </section>
 <p class="wrap small muted" style="padding-top:20px;padding-bottom:20px">Figures from Wu et al. (2026), International Journal of Geographical Information Science. Video and cover illustration: BrainBites paper reading.</p>
 </main>
-<div class="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged figure"><button type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button><img alt=""></div>
+{LIGHTBOX}
 '''
     return out + footer()
 
@@ -564,7 +588,7 @@ def teaching(d):
 <h1 class="rise d1" style="font-size:clamp(38px,5vw,62px);line-height:1.04">Teaching GIS by doing it, and sharing the work beyond the classroom</h1>
 <p class="lead rise d2">Courses in cartography, GIS programming and field methods at UCA, after teaching at Clark University and UT Dallas. {talks} talks since 2019.</p>
 </div>
-<div class="grid rise d3" style="margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))">{"".join(f'<figure style="margin:0"><img src="Images/site/{f}.jpg" alt="Yanan Wu presenting at {c}" loading="lazy" style="border-radius:10px;aspect-ratio:4/3;object-fit:cover;width:100%"><figcaption class="small" style="color:#d6cfe6;margin-top:6px">{c}</figcaption></figure>' for f, c in photos)}</div>
+<div class="grid rise d3" style="margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))">{"".join(f'<figure style="margin:0"><button type="button" class="photo-btn" data-lightbox="Images/site/{f}.jpg" data-alt="{c}"><img src="Images/site/{f}.jpg" alt="Yanan Wu presenting at {c}" loading="lazy" style="border-radius:10px;aspect-ratio:4/3;object-fit:cover;width:100%"></button><figcaption class="small" style="color:#d6cfe6;margin-top:6px">{c}</figcaption></figure>' for f, c in photos)}</div>
 </div>
 </section>
 <section id="courses" class="band">
@@ -596,10 +620,11 @@ def teaching(d):
 <div class="wrap">
 <h2 class="h2 reveal" style="margin-bottom:24px">Service and outreach</h2>
 <div class="grid reveal" style="align-items:start">{service}</div>
-<div class="row reveal" style="gap:12px;margin-top:32px"><a class="btn btn-primary" href="index.html">Back to home</a><a class="btn btn-ghost" href="mailto:{EMAIL}">{EMAIL}</a></div>
+<div class="row reveal" style="gap:12px;margin-top:32px"><a class="btn btn-primary" href="index.html">Back to home</a><a class="btn btn-ghost" href="mailto:{EMAIL}"><i class="fa-solid fa-envelope" aria-hidden="true"></i> Get in touch</a></div>
 </div>
 </section>
 </main>
+{LIGHTBOX}
 '''
     return out + footer()
 

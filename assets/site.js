@@ -133,7 +133,12 @@ const lb = $('.lightbox');
 if (lb) {
   const img = $('img', lb);
   const close = () => lb.classList.remove('is-on');
-  $$('[data-lightbox]').forEach((b) => b.addEventListener('click', () => { img.src = b.dataset.lightbox; img.alt = b.dataset.alt || ''; lb.classList.add('is-on'); $('button', lb).focus(); }));
+  const cap = $('figcaption', lb);
+  $$('[data-lightbox]').forEach((b) => b.addEventListener('click', () => {
+    img.src = b.dataset.lightbox; img.alt = b.dataset.alt || '';
+    if (cap) cap.textContent = b.dataset.alt || '';
+    lb.classList.add('is-on'); $('button', lb).focus();
+  }));
   lb.addEventListener('click', (e) => { if (e.target === lb || e.target.closest('button')) close(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 }
@@ -182,6 +187,7 @@ if (canvas && canvas.getContext) {
     const i = Number(b.dataset.city), c = CITIES[i];
     g.focus = i; g.target = { lam: c.lon, phi: Math.max(-45, Math.min(55, c.lat)) }; g.drag = null;
     setOn(chips, (x) => x === b);
+    setOn($$('.city-photos'), (x) => x.dataset.for === b.dataset.city);  // photos pinned to this city
   }));
   const draw = (now) => {
     const W = canvas.width, H = canvas.height; if (!W || !H) return;
